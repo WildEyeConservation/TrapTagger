@@ -18,7 +18,7 @@ from app import app, db, celery
 from app.models import *
 from app.functions.globals import coordinateDistance, retryTime, rDets, updateIndividualIdStatus, chunker, process_detections_for_individual_id, process_detections_for_miewid, update_individuals_primary_dets,\
     crop_image_to_individual, wait_for_jobs, unpack_embedding, detsim_source_for_algorithm, embedding_source_for_algorithm,\
-    normalize_id_algorithm, CURRENT_HOTSPOTTER_DETSIM_SOURCE, CURRENT_MIEWID_DETSIM_SOURCE, CURRENT_MIEWID_EMBEDDING_SOURCE
+    normalize_id_algorithm
 import numpy
 from app.functions.delete import delete_individuals_helper
 import GLOBALS
@@ -331,11 +331,10 @@ def species_detection_sims_stale(task_ids, species, algorithm):
     '''
     True if detection similarities need (re)work for this job:
       - any included Label.algorithm is missing or differs from the requested algorithm, OR
-      - current versioned source coverage is incomplete (missing prep and/or DetSims).
+      - source coverage is incomplete (missing prep and/or DetSims).
 
-    Coverage is version-aware via CURRENT_*_SOURCE constants: bumping e.g. miewid_v1 → miewid_v2
-    makes existing rows invisible to the current source, so this returns True and fill runs
-    incrementally for the new source (old sources are kept). Heuristic has no DetSims — algo only.
+    Coverage is checked per source, so rows written by another algorithm do not count towards
+    the requested one and fill runs incrementally. Heuristic has no DetSims — algo only.
     '''
     expected = _stored_algorithm_name(algorithm)
     labels = db.session.query(Label).filter(Label.description==species).filter(Label.task_id.in_(task_ids)).all()
@@ -1469,8 +1468,8 @@ def calculate_miewid_similarity(self, batch):
 
     try:
         starttime = time.time()
-        detsim_source = CURRENT_MIEWID_DETSIM_SOURCE
-        embedding_source = CURRENT_MIEWID_EMBEDDING_SOURCE
+        detsim_source = detsim_source_for_algorithm('miewid')
+        embedding_source = embedding_source_for_algorithm('miewid')
 
         det_ids = []
         for item in batch:
@@ -1544,6 +1543,7 @@ def calculate_hotspotter_similarity(self,batch):
 
     try:
         starttime = time.time()
+        detsim_source = detsim_source_for_algorithm('hotspotter')
         from wbia.algo.hots.pipeline import request_wbia_query_L0
 
         if GLOBALS.ibs is None:
@@ -1611,13 +1611,13 @@ def calculate_hotspotter_similarity(self,batch):
                                                         and_(\
                                                             DetSimilarity.detection_1==detection2_id,\
                                                             DetSimilarity.detection_2==detection1_id)\
-                                                    )).filter(DetSimilarity.source==CURRENT_HOTSPOTTER_DETSIM_SOURCE).first()
+                                                    )).filter(DetSimilarity.source==detsim_source).first()
 
                         if detSimilarity == None:
                             detSimilarity = DetSimilarity(
                                 detection_1=detection1_id,
                                 detection_2=detection2_id,
-                                source=CURRENT_HOTSPOTTER_DETSIM_SOURCE,
+                                source=detsim_source,
                             )
                             db.session.add(detSimilarity)
 
@@ -1737,6 +1737,10 @@ def handle_individual_sighting(self, detection_ids, state):
                 # delete detection similarities
                 db.session.query(DetSimilarity).filter(DetSimilarity.detection_1==detection_id).delete()
                 db.session.query(DetSimilarity).filter(DetSimilarity.detection_2==detection_id).delete()
+                db.session.commit()
+
+                # delete embeddings - the bbox changed, so they no longer describe the animal
+                db.session.query(DetectionEmbedding).filter(DetectionEmbedding.detection_id==detection_id).delete()
                 db.session.commit()
 
                 # update indSimilarities
