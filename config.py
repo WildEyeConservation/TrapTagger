@@ -167,6 +167,13 @@ class Config(object):
     # see commented regex paths in imports.is_calibration_dirpath and getSurveyCalibrationCode.
     CALIBRATION_FOLDER_KEYWORD = 'calibration'
 
+    # S3 keys are org/survey/...; survey names may contain the calibration keyword, so these
+    # leading segments are skipped when looking for a calibration folder in a key.
+    S3_ORG_SURVEY_PREFIX_SEGMENTS = 2
+
+    # Minimum detection distances needed before a time-to-event viewable area can be generated
+    TTE_MIN_DISTANCE_COUNT = 20
+
     # Hotkey info
     NUMBER_OF_HOTKEYS = 39
     EMPTY_HOTKEY_ID= -967
@@ -203,6 +210,16 @@ class Config(object):
 
     # Individual ID Config
     ID_QUANTILES = [90, 80, 60, 30, 0]
+
+    # Individual-ID sources for DetSimilarity / DetectionEmbedding rows.
+    # Heuristic ID persists neither, and only MiewID stores embeddings.
+    ID_DETSIM_SOURCES = {
+        'hotspotter': 'hotspotter',
+        'miewid': 'miewid',
+    }
+    ID_EMBEDDING_SOURCES = {
+        'miewid': 'miewid',
+    }
 
     # Zip file folders
     SURVEY_ZIP_FOLDER = '_survey_zip_files_'
@@ -959,7 +976,7 @@ class Config(object):
     #     '7':{'name': 'Custom', 'columns': []}
     # }
     CSV_INFO = {
-        '0':{'name': 'Sighting', 'columns': ['Sighting ID','Boxes', 'Flank', 'Distance (metres)']},
+        '0':{'name': 'Sighting', 'columns': ['Sighting ID','Boxes', 'Flank', 'Distance (metres)', 'Shoulder Height (cm)', 'Back Length (cm)', 'Tail Height (cm)', 'Keypoints']},
         '1':{'name': 'Image', 'columns': ['File', 'Image ID', 'Image URL', 'Video Path']},
         '2':{'name': 'Capture', 'columns': ['Capture Number', 'Capture ID', 'Capture URL']},
         '3':{'name': 'Cluster', 'columns': ['Cluster ID', 'Notes', 'Cluster URL']},
@@ -969,6 +986,9 @@ class Config(object):
         '7':{'name': 'Global', 'columns': ['Species','Informational Tags','Individuals','Sighting Count','Timestamp', 'Original Timestamp', 'Annotator']},
         '8':{'name': 'Custom', 'columns': []}
     }
+
+    # Columns the 'Keypoints' CSV selection expands into, one row per stored keypoint
+    KEYPOINT_CSV_COLUMNS = ['Keypoint', 'Keypoint X', 'Keypoint Y', 'Keypoint Score', 'Keypoint Source']
 
     CSV_DISALLOWED_GLOBALS = {
         '4': ['Sighting Count','Timestamp', 'Original Timestamp', 'Annotator'],
