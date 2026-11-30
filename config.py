@@ -204,16 +204,6 @@ class Config(object):
     # Individual ID Config
     ID_QUANTILES = [90, 80, 60, 30, 0]
 
-    # Individual-ID sources for DetSimilarity / DetectionEmbedding rows.
-    # Heuristic ID persists neither, and only MiewID stores embeddings.
-    ID_DETSIM_SOURCES = {
-        'hotspotter': 'hotspotter',
-        'miewid': 'miewid',
-    }
-    ID_EMBEDDING_SOURCES = {
-        'miewid': 'miewid',
-    }
-
     # Zip file folders
     SURVEY_ZIP_FOLDER = '_survey_zip_files_'
 
@@ -247,11 +237,11 @@ class Config(object):
         VIDEO_IMPORT_LAMBDA = 'traptaggerImportVideo'
         VIDEO_EXTRACT_LAMBDA = 'traptaggerExtractVideo'
         SQS_QUEUE = 'traptaggerLambdaDLQ'
-    FFMPEG_LAYER = 'ffmpeg_layer:2'
-    FFPROBE_LAYER = 'ffprobe_layer:2'
-    OPENCV_LAYER = 'opencv_layer:3'
+    FFMPEG_LAYER = 'ffmpeg_layer:5'
+    FFPROBE_LAYER = 'ffprobe_layer:6'
+    OPENCV_LAYER = 'opencv_layer:2'
     LAMBDA_SUBNET_ID = os.environ.get('LAMBDA_SUBNET_ID')
-    LAMBDA_ROLE = 'TT_Dev_LambdaRole'
+    LAMBDA_ROLE = 'TrapTaggerImportLambdaRole'
     LAMBDA_DIR = {
         IMAGE_IMPORT_LAMBDA: 'importImage',
         VIDEO_IMPORT_LAMBDA: 'importVideo',
@@ -969,7 +959,7 @@ class Config(object):
     #     '7':{'name': 'Custom', 'columns': []}
     # }
     CSV_INFO = {
-        '0':{'name': 'Sighting', 'columns': ['Sighting ID','Boxes', 'Flank', 'Distance (metres)', 'Shoulder Height (cm)', 'Back Length (cm)', 'Tail Height (cm)', 'Keypoints']},
+        '0':{'name': 'Sighting', 'columns': ['Sighting ID','Boxes', 'Flank', 'Distance (metres)']},
         '1':{'name': 'Image', 'columns': ['File', 'Image ID', 'Image URL', 'Video Path']},
         '2':{'name': 'Capture', 'columns': ['Capture Number', 'Capture ID', 'Capture URL']},
         '3':{'name': 'Cluster', 'columns': ['Cluster ID', 'Notes', 'Cluster URL']},
@@ -979,9 +969,6 @@ class Config(object):
         '7':{'name': 'Global', 'columns': ['Species','Informational Tags','Individuals','Sighting Count','Timestamp', 'Original Timestamp', 'Annotator']},
         '8':{'name': 'Custom', 'columns': []}
     }
-
-    # Columns the 'Keypoints' CSV selection expands into, one row per stored keypoint
-    KEYPOINT_CSV_COLUMNS = ['Keypoint', 'Keypoint X', 'Keypoint Y', 'Keypoint Score', 'Keypoint Source']
 
     CSV_DISALLOWED_GLOBALS = {
         '4': ['Sighting Count','Timestamp', 'Original Timestamp', 'Annotator'],

@@ -311,6 +311,8 @@ def prepareComparison(self,translations,groundTruth,task_id1,task_id2,user_id):
 
     return True
 
+_KEYPOINT_COLUMNS = ['Keypoint', 'Keypoint X', 'Keypoint Y', 'Keypoint Score', 'Keypoint Source']
+
 def _format_body_measurement(value):
     '''CSV text for a centimetre measurement. Null is None, and 0 is Unusable.'''
     if value is None or value == 'None':
@@ -330,7 +332,7 @@ def _format_body_measurement(value):
 
 def _expand_sighting_keypoints(df):
     '''Repeat each sighting row once per stored keypoint. A sighting with none stays one row.'''
-    for column in Config.KEYPOINT_CSV_COLUMNS:
+    for column in _KEYPOINT_COLUMNS:
         if column not in df.columns:
             df[column] = 'None'
     if 'Sighting ID' not in df.columns or len(df) == 0:
@@ -364,10 +366,10 @@ def _expand_sighting_keypoints(df):
     point_df = pd.DataFrame(points, columns=['_sighting_key', 'Keypoint', 'Keypoint X', 'Keypoint Y', 'Keypoint Score', 'Keypoint Source', '_point_id'])
     point_df = point_df.sort_values(['_sighting_key', '_point_id'])
     del point_df['_point_id']
-    base = df.drop(columns=[column for column in Config.KEYPOINT_CSV_COLUMNS if column in df.columns])
+    base = df.drop(columns=[column for column in _KEYPOINT_COLUMNS if column in df.columns])
     merged = base.merge(point_df, on='_sighting_key', how='left')
     del merged['_sighting_key']
-    for column in Config.KEYPOINT_CSV_COLUMNS:
+    for column in _KEYPOINT_COLUMNS:
         merged[column] = merged[column].where(merged[column].notna(), 'None')
     return merged
 
@@ -837,7 +839,7 @@ def generate_csv_parent(self,selectedTasks, selectedLevel, requestedColumns, cus
 
         if 'Keypoints' in requestedColumns:
             index = requestedColumns.index('Keypoints')
-            requestedColumns[index:index] = list(Config.KEYPOINT_CSV_COLUMNS)
+            requestedColumns[index:index] = list(_KEYPOINT_COLUMNS)
             requestedColumns.remove('Keypoints')
 
         required_columns = requestedColumns.copy()

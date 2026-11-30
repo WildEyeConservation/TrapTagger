@@ -2574,7 +2574,7 @@ def import_folder(s3Folder, survey_id, sourceBucket,destinationBucket,pipeline,m
         videos = list(filter(isVideo.search, filenames))
         jpegs = list(filter(isjpeg.search, filenames))
         # handle calibration images (leaf cal folder only — same as browser uploadWorker)
-        if path_contains_calibration_folder(dirpath, skip_segments=Config.S3_ORG_SURVEY_PREFIX_SEGMENTS):
+        if path_contains_calibration_folder(dirpath, skip_segments=S3_ORG_SURVEY_PREFIX_SEGMENTS):
             if is_calibration_dirpath(dirpath, survey.calibration_code) and jpegs:
                 # Build the _calibration_/ destination key for each jpeg
                 parent_camera_path = '/'.join(dirpath.split('/')[:-1])
@@ -2680,7 +2680,7 @@ def import_folder(s3Folder, survey_id, sourceBucket,destinationBucket,pipeline,m
         # Skip calibration folders and anything nested under them (browser only uploads
         # distance JPEGs directly inside a calibration folder). Ignore org/survey
         # segments so a survey named e.g. "no calibration" is not treated as a cal folder.
-        if path_contains_calibration_folder(dirpath, skip_segments=Config.S3_ORG_SURVEY_PREFIX_SEGMENTS):
+        if path_contains_calibration_folder(dirpath, skip_segments=S3_ORG_SURVEY_PREFIX_SEGMENTS):
             continue
         if len(jpegs) and not any(exclusion in dirpath for exclusion in exclusions):
             if dirpath in cameras_with_trapgroups.keys():
@@ -5060,6 +5060,9 @@ def extract_camera_name(camera_code,trapgroup_code,survey_name,trapgroup_tag,pat
 
     return camera_name
 
+# Decimal numbers in the stem (digits with optional fractional part).
+CALIBRATION_DISTANCE_NUMBER_RE = re.compile(r'\d+(?:\.\d+)?')
+
 def parse_calibration_filename(filename):
     '''
     Returns (distance, height) in metres from a calibration JPEG filename, or
@@ -5075,8 +5078,7 @@ def parse_calibration_filename(filename):
     if not filename or not re.search(r'\.jpe?g$', filename, re.I):
         return None, None
     stem = os.path.splitext(filename)[0]
-    # Decimal numbers in the stem (digits with optional fractional part).
-    matches = list(re.finditer(r'\d+(?:\.\d+)?', stem))
+    matches = list(CALIBRATION_DISTANCE_NUMBER_RE.finditer(stem))
     if not matches:
         return None, None
     try:
@@ -5107,6 +5109,9 @@ def folder_name_is_calibration(dir_name):
         return False
     return Config.CALIBRATION_FOLDER_KEYWORD.lower() in dir_name.lower()
 
+
+# S3 keys are org/survey/...; survey names may contain the calibration keyword.
+S3_ORG_SURVEY_PREFIX_SEGMENTS = 2
 
 def path_contains_calibration_folder(dirpath, skip_segments=0):
     '''True if any path segment after skip_segments is a calibration folder.'''

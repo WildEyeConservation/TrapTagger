@@ -19481,9 +19481,8 @@ def savePoseReview():
 
     submit_image marks the eligible detections on that image checked. Annotation
     sends this when Next leaves the last detection on an image. The cluster is
-    marked examined only when this is its last image. Explore (admin write) only
-    sends detections it actually edited, so each of those is marked checked too,
-    but it never submits an image or examines the cluster.
+    marked examined only when this is its last image. Explore (admin write) may
+    autosave edits but never marks pose_checked.
     '''
     from depthworker.height import measurements_from_stored_points
 
@@ -19536,7 +19535,7 @@ def savePoseReview():
             detection.back_length = 0
             detection.tail_height = 0
             # Image/cluster unusable from annotation also marks the work checked.
-            if explore_save or edit.get('pose_checked'):
+            if edit.get('pose_checked') and not explore_save:
                 detection.pose_checked = True
             updated[int(det_id)] = {'shoulder_height': 0, 'back_length': 0, 'tail_height': 0}
             continue
@@ -19608,9 +19607,6 @@ def savePoseReview():
                 detection.shoulder_height = None
                 detection.back_length = None
                 detection.tail_height = None
-        if explore_save:
-            detection.pose_checked = True
-
         updated[int(det_id)] = {
             'shoulder_height': detection.shoulder_height,
             'back_length': detection.back_length,

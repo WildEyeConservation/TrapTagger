@@ -308,7 +308,7 @@ class Detection(db.Model):
 
 
 class DetectionEmbedding(db.Model):
-    '''Per-model embedding for a detection. Stored as float32 bytes; source is the model (e.g. miewid).'''
+    '''Per-model embedding for a detection. Stored as float32 bytes; source is versioned (e.g. miewid_v1).'''
     detection_id = db.Column(db.Integer, db.ForeignKey('detection.id'), primary_key=True)
     source = db.Column(db.String(64), primary_key=True, nullable=False, index=True)
     embedding = db.Column(db.LargeBinary, nullable=False)
@@ -545,7 +545,7 @@ class Translation(db.Model):
 
 
 class DetSimilarity(db.Model):
-    '''Pairwise detection similarity for an algorithm source (e.g. hotspotter, miewid).'''
+    '''Pairwise detection similarity for a versioned algorithm source (e.g. hotspotter_v1, miewid_v1).'''
     detection_1 = db.Column(db.Integer, db.ForeignKey('detection.id'), primary_key=True)
     detection_2 = db.Column(db.Integer, db.ForeignKey('detection.id'), primary_key=True)
     source = db.Column(db.String(64), primary_key=True, nullable=False, index=True)

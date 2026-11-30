@@ -12,6 +12,8 @@ from app.models import *
 from app.functions.globals import getChildList
 from config import Config
 
+TTE_MIN_DISTANCE_COUNT = 20
+
 
 def _apply_distance_site_filters(query, trapgroups, groups):
     '''Applies trapgroup / sitegroup filters used by TTE detection queries.'''
@@ -213,12 +215,12 @@ def generate_tte_viewable_area(task_ids, survey_ids, species, trapgroups, groups
         task_ids, survey_ids, species, trapgroups, groups, startDate, endDate
     )
     n_distances = len(distances)
-    if n_distances < Config.TTE_MIN_DISTANCE_COUNT:
+    if n_distances < TTE_MIN_DISTANCE_COUNT:
         return False, (
             'This species has {} detection distance{}. At least {} distances are required to generate viewable area.'.format(
                 n_distances,
                 '' if n_distances == 1 else 's',
-                Config.TTE_MIN_DISTANCE_COUNT,
+                TTE_MIN_DISTANCE_COUNT,
             )
         )
 
