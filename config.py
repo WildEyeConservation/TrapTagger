@@ -96,6 +96,7 @@ class Config(object):
     XL_GPU_INSTANCE_TYPES = ['g5.12xlarge']
     CPU_INSTANCE_TYPES = ['t2.medium','t3a.medium'] #['t2.xlarge','t3a.xlarge']
     CPU_WORKERS = 1
+    STATS_INSTANCE_TYPES = ['t2.large','t3a.large']
     PIPELINE_INSTANCE_TYPES = ['t2.medium','t3a.medium']
     INSTANCE_RATES = {
         'celery':           {'p3.2xlarge': 11668, 'g4dn.xlarge': 4128, 'g3s.xlarge': 2600}, #measured
@@ -103,7 +104,7 @@ class Config(object):
         'parallel':         {'t2.medium': 1000, 't3a.medium': 1000},  #estimated
         'parallel_2':         {'t2.medium': 1000, 't3a.medium': 1000},  #estimated
         'default':         {'t2.medium': 1000, 't3a.medium': 1000},  #estimated
-        'statistics':         {'t2.medium': 1000, 't3a.medium': 1000},  #estimated
+        'statistics':         {'t2.large': 1000, 't3a.large': 1000},  #estimated
         'pipeline':         {'t2.medium': 1000, 't3a.medium': 1000},  #estimated
         'llava':           {'g5.12xlarge': 3130}, #measured. 20 min startup
         'similarity':      {'g4dn.xlarge': 4128},
@@ -116,8 +117,8 @@ class Config(object):
     PRIVATE_SUBNET_ID = os.environ.get('PRIVATE_SUBNET_ID')
     MAX_INFER = 25
     MAX_CLASSIFICATION = 18
-    MAX_PARALLEL = 50 #25
-    MAX_PARALLEL_2 = 25 #8
+    MAX_PARALLEL = 75 #25
+    MAX_PARALLEL_2 = 50 #8
     MAX_DEFAULT = 32 #8
     MAX_STATS = 8 # 4
     MAX_PIPELINE = 32 #8
@@ -125,7 +126,7 @@ class Config(object):
     MAX_SIMILARITY = 5
     MAX_UTILITY = 60 #15
     MAX_UTILITY_2 = 100 #50 
-    MAX_INDIVIDUAL_ID = 75 #25
+    MAX_INDIVIDUAL_ID = 100 #25
     DNS = os.environ.get('DNS')
 
     # Species Classification Config
@@ -493,7 +494,7 @@ class Config(object):
         'default': {
             'type': 'CPU',
             'ami': PARALLEL_AMI,
-            'instances': CPU_INSTANCE_TYPES,
+            'instances': STATS_INSTANCE_TYPES,
             'max_instances': MAX_DEFAULT,
             'launch_delay': 300,
             'rate': 1,
