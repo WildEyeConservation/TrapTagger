@@ -494,7 +494,7 @@ class Config(object):
         'default': {
             'type': 'CPU',
             'ami': PARALLEL_AMI,
-            'instances': STATS_INSTANCE_TYPES,
+            'instances': CPU_INSTANCE_TYPES,
             'max_instances': MAX_DEFAULT,
             'launch_delay': 300,
             'rate': 1,
@@ -543,7 +543,7 @@ class Config(object):
         'statistics': {
             'type': 'CPU',
             'ami': STATISTICS_AMI,
-            'instances': CPU_INSTANCE_TYPES,
+            'instances': STATS_INSTANCE_TYPES,
             'max_instances': MAX_STATS,
             'launch_delay': 300,
             'rate': 1,
