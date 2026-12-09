@@ -11141,13 +11141,18 @@ function buildDepthEstimation() {
     // Title + description
     var h5 = document.createElement('h5')
     h5.setAttribute('style', 'margin-bottom: 2px')
-    h5.innerHTML = 'Distance Estimation'
+    h5.innerHTML = 'Morphometrics Estimation'
     div.appendChild(h5)
 
     var desc = document.createElement('div')
     desc.setAttribute('style', 'font-size: 80%; margin-bottom: 2px')
     desc.innerHTML = '<i>Estimate detection distances, shoulder heights, and back lengths using calibration images and species-labelled trap detections from an annotation set.</i>'
     div.appendChild(desc)
+
+    var note = document.createElement('div')
+    note.setAttribute('style', 'font-size: 80%; margin-bottom: 2px; color: #DF691A')
+    note.innerHTML = '<i><b>Please note:</b> detection distances are supported by published analyses and validation. <b>Shoulder heights, back lengths, and other body dimensions estimated from pose are experimental. Please treat these measurements with caution.</b> The workflow is intended as a way to test the method, and user feedback can help with its validation and improvement.</i>'
+    div.appendChild(note)
     div.appendChild(document.createElement('br'))
 
     // Annotation set
