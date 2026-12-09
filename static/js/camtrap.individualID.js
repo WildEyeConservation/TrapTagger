@@ -598,7 +598,9 @@ function loadNewCluster(mapID = 'map1') {
                                         
                                         if (knockedTG==null && maskedTG==null) {
                                             if (true) { //(!clusterIdList.includes(newcluster.id))||(newcluster.id=='-101')
-                                                clusterIdList.push(...new_cluster_ids[newcluster.id])
+                                                if (newcluster.id != '-101') {
+                                                    clusterIdList.push(...new_cluster_ids[newcluster.id])
+                                                }
 
                                                 // Sort image detections by area (so that larger detections are drawn first - avoid having to use send to back)
                                                 newcluster.images.forEach(img => {
@@ -1852,6 +1854,11 @@ function clusterIDMapPrep(mapID = 'map1') {
             if (targetUpdated && !updatingFlank) {
                 updatingFlank = true
                 detection_id = dbDetIds[wrapMapID][targetRect.toString()]
+                if (detection_id == null || detection_id == undefined || detection_id.startsWith('n')) {
+                    updatingFlank = false
+                    targetUpdated = false
+                    return
+                }
                 editDetectionFlank(detection_id,e.el.textContent)
                 targetUpdated = false
             } else {
@@ -2087,10 +2094,14 @@ function editDetectionFlank(detID,flank) {
                     }
                 }
                 updatingFlank = false
+            } else {
+                updatingFlank = false
             }
         }
         xhttp.open("GET", '/editDetectionFlank/'+detID+'/'+flank);
         xhttp.send();
+    } else{
+        updatingFlank = false
     }
 }
 

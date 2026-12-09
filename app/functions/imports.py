@@ -417,7 +417,7 @@ def importKML(survey_id):
             with open(temp_file.name) as f:
                 kmlData = kmlparser.parse(f).getroot()
 
-            for trap in kmlData.Document.Folder.Placemark:
+            for trap in kmlData.iter('{*}Placemark'):
                 try:
                     options = []
                     for trapgroup in survey.trapgroups:
